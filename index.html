@@ -21,13 +21,11 @@ body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:92px
 @keyframes loadBar{0%{width:0}100%{width:100%}}
 @keyframes hs{to{opacity:0;visibility:hidden;pointer-events:none}}
 @keyframes blink{from{opacity:.4;transform:scale(.8)}to{opacity:1;transform:scale(1.25)}}
-
 .garland{display:flex;justify-content:space-around;padding:6px 0;position:sticky;top:0;z-index:40}
 .bulb{width:10px;height:10px;border-radius:50%;animation:blink 1.2s infinite alternate}
 .bulb:nth-child(3n+1){background:#ff2a85;box-shadow:0 0 12px #ff2a85}
 .bulb:nth-child(3n+2){background:#00f2fe;box-shadow:0 0 12px #00f2fe;animation-delay:.4s}
 .bulb:nth-child(3n){background:#ffd700;box-shadow:0 0 12px #ffd700;animation-delay:.8s}
-
 #splash{position:fixed;inset:0;background:radial-gradient(circle,#26186e,#070b1a 70%);z-index:2000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:hs .5s ease 1.8s forwards;cursor:pointer}
 #splash.off{display:none}
 .sp-ico{font-size:64px;animation:splashPop .7s ease both,floatOrb 2s infinite .7s;filter:drop-shadow(0 0 18px rgba(255,215,0,.7))}
@@ -241,7 +239,7 @@ const SVG_AVAS={
 function getPrimeEmblem(lvl){
   if(lvl>=6)return`<svg viewBox="0 0 100 100"><defs><radialGradient id="orb6" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fff"/><stop offset="30%" stop-color="#f0abfc"/><stop offset="70%" stop-color="#a21caf"/><stop offset="100%" stop-color="#3b0764"/></radialGradient></defs><circle cx="50" cy="52" r="38" fill="url(#orb6)" stroke="#00f2fe" stroke-width="2.5"/><ellipse cx="38" cy="36" rx="12" ry="7" transform="rotate(-25 38 36)" fill="rgba(255,255,255,.65)"/><text x="50" y="62" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">6</text></svg>`;
   const cols={1:["#fde047","#ca8a04"],2:["#7dd3fc","#1d4ed8"],3:["#f472b6","#9d174d"],4:["#6ee7b7","#047857"],5:["#fdba74","#b91c1c"]}[lvl]||["#fde047","#ca8a04"];
-  return`<svg viewBox="0 0 100 100"><polygon points="30,28 36,14 50,24 64,14 70,28" fill="${cols[0]}" stroke="#fff" stroke-width="1.5"/><path d="M22 45 C14 55 18 72 30 78 M78 45 C86 55 82 72 70 78" stroke="${cols[0]}" stroke-width="4" fill="none" stroke-linecap="round"/><text x="50" y="76" text-anchor="middle" font-size="54" font-weight="900" fill="${cols[0]}" stroke="${cols[1]}" stroke-width="3">${lvl}</text></svg>`;
+  return`<svg viewBox="0 0 100 100"><polygon points="30,28 36,14 50,24 64,14 70,28" fill="${cols}" stroke="#fff" stroke-width="1.5"/><path d="M22 45 C14 55 18 72 30 78 M78 45 C86 55 82 72 70 78" stroke="${cols}" stroke-width="4" fill="none" stroke-linecap="round"/><text x="50" y="76" text-anchor="middle" font-size="54" font-weight="900" fill="${cols}" stroke="${cols}" stroke-width="3">${lvl}</text></svg>`;
 }
 
 const PRIME_LEVELS=[{lvl:1,min:0},{lvl:2,min:300},{lvl:3,min:1000},{lvl:4,min:2500},{lvl:5,min:5000},{lvl:6,min:10000}];
@@ -253,11 +251,18 @@ const DEF_LEADERS={
 };
 
 let MY_AVA=safeGet("tx_ava",TG_PHOTO||"cyber"),MY_BIO=safeGet("tx_bio","Люблю донатить в TOXICO SHOP 🔥"),topPeriod="week",activeFriendId="";
-function getPrimeInfo(spent){let cur=PRIME_LEVELS[0],next=PRIME_LEVELS[1];for(let i=0;i<PRIME_LEVELS.length;i++)if(spent>=PRIME_LEVELS[i].min){cur=PRIME_LEVELS[i];next=PRIME_LEVELS[i+1]||null}return{cur,next}}
+function getPrimeInfo(spent){let cur=PRIME_LEVELS,next=PRIME_LEVELS;for(let i=0;i<PRIME_LEVELS.length;i++)if(spent>=PRIME_LEVELS[i].min){cur=PRIME_LEVELS[i];next=PRIME_LEVELS[i+1]||null}return{cur,next}}
 function renderAva(ava,name=""){if(ava&&(ava.startsWith("http")||ava.startsWith("data:")))return`<img src="${ava}">`;if(SVG_AVAS[ava])return SVG_AVAS[ava];return(name||"TX").slice(0,2).toUpperCase()}
+const DEF_COVERS={
+  ff_cis:"https://jsdelivr.net",
+  ff_id:"https://jsdelivr.net",
+  pubg:"https://jsdelivr.net",
+  stars:"https://jsdelivr.net"
+};
 
 const DEF_DATA={ff_cis:[{n:"110 💎",p:80},{n:"341 💎",p:246},{n:"572 💎",p:390},{n:"1166 💎",p:720},{n:"6160 💎",p:3627},{n:"ВАУЧЕР МЕСЯЦ",p:450},{n:"ВАУЧЕР НЕДЕЛЯ",p:120}],ff_id:[{n:"140 💎 (ID)",p:90},{n:"355 💎 (ID)",p:230},{n:"720 💎 (ID)",p:450},{n:"1450 💎 (ID)",p:890}],pubg:[{n:"60 UC",p:85},{n:"325 UC",p:420},{n:"660 UC",p:830},{n:"1800 UC",p:2100},{n:"3850 UC",p:4100}],stars:[{n:"50 🌟",p:80},{n:"100 🌟",p:168},{n:"250 🌟",p:387},{n:"500 🌟",p:684},{n:"1000 🌟",p:1481}]};
-let CLOUD={orders:[],reviews:[],users:{},cfg:{bank:"СберБанк (Т/С/А)",phone:"+79309902013",sup:"https://t.me",botToken:"",adminTg:"",covers:{},data:JSON.parse(JSON.stringify(DEF_DATA))}};
+let CLOUD={orders:[],reviews:[],users:{},cfg:{bank:"СберБанк (Т/С/А)",phone:"+79309902013",sup:"https://t.me",botToken:"",adminTg:"",covers:Object.assign({},DEF_COVERS),data:JSON.parse(JSON.stringify(DEF_DATA))}};
+
 let audioCtx=null,musicTimer=null,musicOn=false,noteIdx=0;
 const NOTES=[[330,.22],[330,.22],[330,.44],[330,.22],[330,.22],[330,.44],[330,.22],[392,.22],[262,.3],[294,.15],[330,.75],[349,.22],[349,.22],[349,.3],[349,.15],[349,.22],[330,.22],[330,.22],[330,.12],[330,.12],[330,.22],[294,.22],[294,.22],[330,.22],[294,.44],[392,.44]];
 function toggleJingle(){const b=document.getElementById("music-btn");if(musicOn){musicOn=false;clearTimeout(musicTimer);b.innerText="🔇 🎵";return}const AC=window.AudioContext||window.webkitAudioContext;if(!audioCtx)audioCtx=new AC();audioCtx.resume().then(()=>{musicOn=true;b.innerText="🔊 🎄";nextNote()})}
@@ -268,7 +273,6 @@ const T={
   ru:{hero:"Новогодний донат в игры 🎅",sub:"Алмазы Free Fire, UC PUBG и Telegram Stars за 1 минуту!",go:"🚀 Перейти к покупке",s1:"🎮 Шаг 1: Выберите игру",s2:"🛍 Шаг 2: Выберите пакет",s3g:"🆔 Шаг 3: Введите Player ID (цифры)",s3s:"🆔 Шаг 3: Введите @username",bk:"🔙 Назад",next:"Проверить заказ ➡️",s4:"📋 Выберите способ оплаты",cg:"Игра:",cp:"Товар:",ci:"Ваш ID:",cs:"К оплате:",pay:"💳 Оплатить через СберБанк",ord:"📦 Мои заказы",noOrd:"У вас пока нет заказов 🎄",dt:"Пополнение баланса 💳",ds:"Пополните баланс через СберБанк!",db:"Перейти к оплате ✅",pb:"Ваш текущий баланс",pdep:"💳 Пополнить",th:"🎨 Тема",lg:"🌍 Язык / Забон",nh:"Главная",no:"Мои заказы",nd:"Пополнить",np:"Профиль",mreq:"Реквизиты",mi:"Товар:",ms:"Сумма:",mpaid:"Я оплатил ✅",mr:"Прикрепите фото чека",mrsub:"Загрузите скриншот перевода:",msend:"Отправить чек 📤",mclose1:"Отмена",mclose2:"🔙 Назад",oktitle:"Заказ оформлен!",okbtn:"📦 Мои заказы",errId:"Введите только цифры ID!",errEmp:"Заполните поле!",errRec:"Выберите фото чека!"},
   tj:{hero:"Донати Солинавӣ ба бозиҳо 🎅",sub:"Алмосҳои Free Fire, UC PUBG ва Telegram Stars дар 1 дақиқа!",go:"🚀 Гузаштан ба харид",s1:"🎮 Қадами 1: Бозиро интихоб кунед",s2:"🛍 Қадами 2: Бастаро интихоб кунед",s3g:"🆔 Қадами 3: Player ID-ро ворид кунед",s3s:"🆔 Қадами 3: @username-ро ворид кунед",bk:"🔙 Қафо",next:"Санҷиши фармоиш ➡️",s4:"📋 Усули пардохтро интихоб кунед",cg:"Бозӣ:",cp:"Мол:",ci:"ID-и шумо:",cs:"Барои пардохт:",pay:"💳 Пардохт тавассути СберБанк",ord:"📦 Фармоишҳои ман",noOrd:"Шумо ҳоло фармоиш надоред 🎄",dt:"Пур кардани баланс 💳",ds:"Балансро тавассути СберБанк пур кунед!",db:"Гузаштан ба пардохт ✅",pb:"Баланси ҳозираи шумо",pdep:"💳 Пур кардан",th:"🎨 Ранг",lg:"🌍 Язык / Забон",nh:"Асосӣ",no:"Фармоишҳо",nd:"Пур кардан",np:"Профил",mreq:"Реквизитҳо",mi:"Мол:",ms:"Маблағ:",mpaid:"Пардохт кардам ✅",mr:"Сурати чекро замима кунед",mrsub:"Скриншоти пардохтро бор кунед:",msend:"Фиристодани чек 📤",mclose1:"Бекор кардан",mclose2:"🔙 Бозгашт",oktitle:"Фармоиш қабул шуд!",okbtn:"📦 Фармоишҳои ман",errId:"Танҳо рақамҳои ID!",errEmp:"Майдонро пур кунед!",errRec:"Сурати чекро интихоб кунед!"}
 };
-
 let cat="",pkg=null,uid="",ord=null,lang=safeGet("tx_lang","ru"),admUserQ="";
 const isBanned=()=>Boolean(CLOUD.users[DEV_ID]&&CLOUD.users[DEV_ID].banned);
 const getMyOrders=()=>CLOUD.orders.filter(o=>String(o.dev)===String(DEV_ID));
@@ -277,7 +281,7 @@ function getUserStats(id){
   const p=all.filter(o=>!o.isDep),done=p.filter(o=>o.st.includes("✅"));
   const depDone=all.filter(o=>o.isDep&&o.st.includes("✅")).reduce((s,o)=>s+Number(o.price||0),0);
   let fav="🔥 Free Fire • 0 зак.";
-  if(p.length){const cnt={};p.forEach(o=>{const g=o.item.split(" — ")[0];cnt[g]=(cnt[g]||0)+1});const topG=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];fav=`${topG[0]} • ${topG[1]} зак.`}
+  if(p.length){const cnt={};p.forEach(o=>{const g=o.item.split(" — ");cnt[g]=(cnt[g]||0)+1});const topG=Object.entries(cnt).sort((a,b)=>b-a);fav=`${topG} • ${topG} зак.`}
   const spent=done.reduce((s,o)=>s+Number(o.price||0),0)+depDone;
   return{total:p.length,done:done.length,spent,fav};
 }
@@ -298,7 +302,7 @@ function saveLocal(){
 async function loadCloud(){
   try{
     const d=JSON.parse(localStorage.getItem("tx_store_v4")||"null");
-    if(d){if(Array.isArray(d.orders))CLOUD.orders=d.orders;if(Array.isArray(d.reviews))CLOUD.reviews=d.reviews;if(d.users)CLOUD.users=d.users;if(d.cfg)Object.assign(CLOUD.cfg,d.cfg);if(!CLOUD.cfg.covers)CLOUD.cfg.covers={}}
+    if(d){if(Array.isArray(d.orders))CLOUD.orders=d.orders;if(Array.isArray(d.reviews))CLOUD.reviews=d.reviews;if(d.users)CLOUD.users=d.users;if(d.cfg)Object.assign(CLOUD.cfg,d.cfg);if(!CLOUD.cfg.covers)CLOUD.cfg.covers=Object.assign({},DEF_COVERS)}
   }catch(e){}
   try{
     const r=await fetch(CLOUD_URL+"?t="+Date.now()),d=await r.json();
@@ -307,7 +311,7 @@ async function loadCloud(){
       if(Array.isArray(d.reviews))CLOUD.reviews=d.reviews;
       if(d.users)CLOUD.users=d.users;
       if(d.cfg)Object.assign(CLOUD.cfg,d.cfg);
-      if(!CLOUD.cfg.covers)CLOUD.cfg.covers={};
+      if(!CLOUD.cfg.covers)CLOUD.cfg.covers=Object.assign({},DEF_COVERS);
       saveLocal();
     }
   }catch(e){}
@@ -336,9 +340,10 @@ async function sendReceiptToTg(orderObj,dataUrl){
     await fetch(`https://telegram.org{tok}/sendPhoto`,{method:"POST",body:fd});
   }catch(e){}
 }
+
 function renderGamesGrid(){
   const box=document.getElementById("games-grid");if(!box)return;
-  const cov=CLOUD.cfg.covers||{};
+  const cov=CLOUD.cfg.covers||DEF_COVERS;
   const games=[
     {id:"ff_cis",name:"FF СНГ",ico:"🔥",bg:"linear-gradient(135deg,#ea580c,#9a3412)",top:true},
     {id:"ff_id",name:"FF ИНД",ico:"🇮🇩",bg:"linear-gradient(135deg,#dc2626,#7f1d1d)",top:true},
@@ -347,7 +352,6 @@ function renderGamesGrid(){
   ];
   box.innerHTML=games.map(g=>`<div class="game-card" data-cat="${g.id}"><div class="game-cover" style="background:${g.bg}">${cov[g.id]?`<img src="${cov[g.id]}">`:`<div style="font-size:48px">${g.ico}</div>`}${g.top?`<span class="top-tag">TOP</span>`:""}</div><div class="game-title">${g.name}</div></div>`).join("");
 }
-
 function applyCfg(){
   document.getElementById("m-bank").innerText=CLOUD.cfg.bank;document.getElementById("m-phone").innerText=CLOUD.cfg.phone;document.getElementById("sup-btn").href=CLOUD.cfg.sup;
   const bal=getMyBalance(),st=getMyStats(),pr=getPrimeInfo(st.spent),lvl=pr.cur.lvl;
@@ -434,10 +438,10 @@ function openAdm(){
   let m=document.getElementById("adm-modal");
   if(!m){
     m=document.createElement("div");m.id="adm-modal";m.className="modal on";
-    m.innerHTML=`<div class="modal-in"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>👑 Админ-панель</h3><button class="btn-sub" data-act="closeAdm">✖️</button></div><div id="adm-stats-box" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px;text-align:center"></div><div class="adm-tabs"><button class="on" data-atab="orders">📦 Чеки</button><button data-atab="users">👥 Люди</button><button data-atab="revs">💬 Отзывы</button><button data-atab="items">💎 Товары</button><button data-atab="cfg">⚙️ Бот</button></div><div id="adm-orders"></div><div id="adm-users" style="display:none"><input type="text" id="adm-u-search" class="inp" style="padding:9px;font-size:13px" placeholder="🔍 Поиск по TG ID или имени..."><div id="adm-users-list"></div></div><div id="adm-revs" style="display:none"></div><div id="adm-items" style="display:none"><select id="adm-cat" class="inp"><option value="ff_cis">Free Fire (СНГ) 🔥</option><option value="ff_id">Free Fire (ID) 🇮🇩</option><option value="pubg">PUBG Mobile 🔫</option><option value="stars">Telegram Stars 🌟</option></select><div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px"><div style="font-size:12px;font-weight:800;margin-bottom:6px">🖼 Обложка выбранной игры:</div><input type="file" id="adm-cover-file" accept="image/*" class="inp" style="padding:7px;font-size:12px;margin-bottom:6px"><button class="btn-sub" style="width:100%" data-act="delCover">🗑 Удалить обложку</button></div><div id="adm-pkg-list" style="margin-bottom:12px"></div><input type="text" id="new-pkg-n" class="inp" placeholder="Название пакета"><input type="number" id="new-pkg-p" class="inp" placeholder="Цена ₽"><button class="btn" data-act="addPkg">Добавить ✅</button></div><div id="adm-cfg" style="display:none"><input type="text" id="cfg-bank" class="inp" placeholder="Банк"><input type="text" id="cfg-phone" class="inp" placeholder="Телефон"><input type="text" id="cfg-sup" class="inp" placeholder="Ссылка поддержки"><input type="text" id="cfg-tok" class="inp" placeholder="Токен TG бота (для чеков)"><input type="text" id="cfg-atg" class="inp" placeholder="Ваш TG ID (куда слать чеки)"><button class="btn" data-act="saveCfg">💾 Сохранить всё</button></div></div>`;
+    m.innerHTML=`<div class="modal-in"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>👑 Админ-панель</h3><button class="btn-sub" data-act="closeAdm">✖️</button></div><div id="adm-stats-box" style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px;text-align:center"></div><div class="adm-tabs"><button class="on" data-atab="orders">📦 Чеки</button><button data-atab="users">👥 Люди</button><button data-atab="revs">💬 Отзывы</button><button data-atab="items">💎 Товары</button><button data-atab="cfg">⚙️ Бот</button></div><div id="adm-orders"></div><div id="adm-users" style="display:none"><input type="text" id="adm-u-search" class="inp" style="padding:9px;font-size:13px" placeholder="🔍 Поиск по TG ID или имени..."><div id="adm-users-list"></div></div><div id="adm-revs" style="display:none"></div><div id="adm-items" style="display:none"><select id="adm-cat" class="inp"><option value="ff_cis">Free Fire (СНГ) 🔥</option><option value="ff_id">Free Fire (ID) 🇮🇩</option><option value="pubg">PUBG Mobile 🔫</option><option value="stars">Telegram Stars 🌟</option></select><div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px"><div style="font-size:12px;font-weight:800;margin-bottom:6px">🖼 Обложка выбранной игры:</div><input type="file" id="adm-cover-file" accept="image/*" class="inp" style="padding:7px;font-size:12px;margin-bottom:6px"><button class="btn-sub" style="width:100%" data-act="delCover">🗑 Сбросить обложку</button></div><div id="adm-pkg-list" style="margin-bottom:12px"></div><input type="text" id="new-pkg-n" class="inp" placeholder="Название пакета"><input type="number" id="new-pkg-p" class="inp" placeholder="Цена ₽"><button class="btn" data-act="addPkg">Добавить ✅</button></div><div id="adm-cfg" style="display:none"><input type="text" id="cfg-bank" class="inp" placeholder="Банк"><input type="text" id="cfg-phone" class="inp" placeholder="Телефон"><input type="text" id="cfg-sup" class="inp" placeholder="Ссылка поддержки"><input type="text" id="cfg-tok" class="inp" placeholder="Токен TG бота (для чеков)"><input type="text" id="cfg-atg" class="inp" placeholder="Ваш TG ID (куда слать чеки)"><button class="btn" data-act="saveCfg">💾 Сохранить всё</button></div></div>`;
     document.body.appendChild(m);document.getElementById("adm-cat").addEventListener("change",renderAdmPkgs);
     document.getElementById("adm-u-search").addEventListener("input",e=>{admUserQ=e.target.value.trim().toLowerCase();renderAdmUsers()});
-    document.getElementById("adm-cover-file").addEventListener("change",async e=>{const f=e.target.files?e.target.files.item(0):null;if(!f)return;const c=document.getElementById("adm-cat").value,d=await compressRec(f,240,.65);if(d){if(!CLOUD.cfg.covers)CLOUD.cfg.covers={};CLOUD.cfg.covers[c]=d;await saveCloud();renderGamesGrid();e.target.value="";alert("✅ Обложка игры обновлена для всех!")}});
+    document.getElementById("adm-cover-file").addEventListener("change",async e=>{const f=e.target.files?e.target.files.item(0):null;if(!f)return;const c=document.getElementById("adm-cat").value,d=await compressRec(f,240,.65);if(d){if(!CLOUD.cfg.covers)CLOUD.cfg.covers=Object.assign({},DEF_COVERS);CLOUD.cfg.covers[c]=d;await saveCloud();renderGamesGrid();e.target.value="";alert("✅ Обложка игры обновлена для всех!")}});
   }else m.classList.add("on");
   renderAdmAll();
   document.getElementById("cfg-bank").value=CLOUD.cfg.bank;document.getElementById("cfg-phone").value=CLOUD.cfg.phone;document.getElementById("cfg-sup").value=CLOUD.cfg.sup;
@@ -470,7 +474,7 @@ document.addEventListener("click",async e=>{
     renderAdmAll();await saveCloud();applyCfg();
   }
   else if(el.dataset.admrev){const[a,i]=el.dataset.admrev.split(":");if(a==="del")CLOUD.reviews.splice(Number(i),1);else{const rep=prompt("Ответ от имени 👑 Админ:",CLOUD.reviews[Number(i)].reply||"");if(rep!==null)CLOUD.reviews[Number(i)].reply=rep.trim()}renderAdmAll();renderRevs();applyCfg();await saveCloud()}
-  else if(el.dataset.act==="delCover"){const c=document.getElementById("adm-cat").value;if(CLOUD.cfg.covers)delete CLOUD.cfg.covers[c];await saveCloud();renderGamesGrid();alert("🗑 Обложка удалена")}
+  else if(el.dataset.act==="delCover"){const c=document.getElementById("adm-cat").value;if(!CLOUD.cfg.covers)CLOUD.cfg.covers={};CLOUD.cfg.covers[c]=DEF_COVERS[c];await saveCloud();renderGamesGrid();alert("🗑 Обложка сброшена")}
   else if(el.dataset.editpkg){const[c,i]=el.dataset.editpkg.split(":"),it=CLOUD.cfg.data[c][Number(i)];const nn=prompt("Новое название товара:",it.n);if(nn&&nn.trim())it.n=nn.trim();const np=prompt("Новая цена ₽:",it.p);if(np&&!isNaN(Number(np)))it.p=Number(np);renderAdmPkgs();await saveCloud()}
   else if(el.dataset.delpkg){const[c,i]=el.dataset.delpkg.split(":");CLOUD.cfg.data[c].splice(Number(i),1);renderAdmPkgs();await saveCloud()}
   else if(el.dataset.act==="addPkg"){const c=document.getElementById("adm-cat").value,n=document.getElementById("new-pkg-n").value.trim(),p=Number(document.getElementById("new-pkg-p").value);if(!n||!p)return;CLOUD.cfg.data[c].push({n,p});document.getElementById("new-pkg-n").value="";document.getElementById("new-pkg-p").value="";renderAdmPkgs();await saveCloud()}
